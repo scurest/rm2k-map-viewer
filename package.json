@@ -1,0 +1,12 @@
+{
+  "name": "rm2k-map-viewer",
+  "private": true,
+  "type": "module",
+  "license": "0BSD",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.27.3"
+  }
+}
