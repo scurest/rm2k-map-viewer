@@ -234,12 +234,21 @@ class UI {
     }
     div.append(a);
 
-    // Scroll the current map into view
-    div.querySelector('li:has(.current-map)')?.scrollIntoView({
-      block: 'center',
-      container: 'nearest',
-      behavior: 'smooth',
-    });
+    this.scrollMapListToCurrentMap();
+  }
+
+  scrollMapListToCurrentMap() {
+    const div = this.root.querySelector('.map-list');
+    let e = div.querySelector('.current-map');
+    if (e) {
+        if (e.parentElement.tagName === 'SUMMARY')
+            e = e.parentElement;
+        e.scrollIntoView({
+            block: 'center',
+            container: 'nearest',
+            behavior: 'smooth',
+        });
+    }
   }
 
   buildTreeMapList() {
