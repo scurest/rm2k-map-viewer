@@ -17,13 +17,23 @@ async function canvasToPNG(canvas) {
   return await blob.bytes();
 }
 
-async function buildExportZip(project, imgCache, progressBar, options) {
+/**
+ * Builds a ZIP of PNGs for all maps in a project. Runs
+ * asynchronously in the background. Calls the onProgress
+ * callback and yields to the UI after every map.
+ *
+ * @returns Blob containing the ZIP, or null if cancelled.
+ */
+async function buildExportZip(
+  project,
+  imgCache,
+  options,
+  onProgress,
+  isCancelled,
+) {
   const zipFiles = Object.create(null);
   const canvas = document.createElement('canvas');
   const numMaps = project.numMaps();
-
-  progressBar.value = 1;
-  progressBar.max = numMaps;
 
   for (let mapId = 1; mapId <= numMaps; mapId++) {
     try {
@@ -35,10 +45,15 @@ async function buildExportZip(project, imgCache, progressBar, options) {
       const pngData = await canvasToPNG(canvas);
       zipFiles[filename] = pngData;
     } catch (err) {
-      console.error(`Export All: Map ${mapId}:`, err);
+      console.error(`Export ZIP: Map ${mapId}:`, err);
     }
 
-    progressBar.value++;
+    if (isCancelled && isCancelled())
+      return null;
+
+    if (onProgress)
+      onProgress(mapId);
+
     await yieldToUI();
   }
 

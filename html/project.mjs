@@ -69,7 +69,7 @@ class Project {
       return 'English (Maker Universe)';
     if (this.rtpIndex['chipset/internal1.png'])
       return 'Russian';
-    return '';
+    return '???';
   }
 
   fileExists(path) {

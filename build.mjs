@@ -2,13 +2,14 @@ import { build } from "esbuild";
 import fs from "fs/promises";
 import path from "path";
 
-const ENTRY = "html/main.mjs";
+const JS_ENTRY = "html/main.mjs";
+const CSS_FILE = "html/style.css";
 const INPUT_HTML = "html/index.html";
 const OUTPUT_HTML = "dist.html";
 
 async function bundleJS() {
   const result = await build({
-    entryPoints: [ENTRY],
+    entryPoints: [JS_ENTRY],
     bundle: true,
     write: false,
     platform: "browser",
@@ -18,24 +19,43 @@ async function bundleJS() {
   return result.outputFiles[0].text;
 }
 
-async function inlineIntoHTML(js) {
-  const html = await fs.readFile(INPUT_HTML, "utf8");
+async function buildHTML() {
+  let html = await fs.readFile(INPUT_HTML, "utf8");
+
+  // -- Inline JS --
+
+  const js = await bundleJS();
 
   const scriptTag = '<script type="module" src="main.mjs"></script>';
 
   if (!html.includes(scriptTag))
     throw new Error(`Could not find ${scriptTag}`);
 
-  const inlinedHTML = html.replace(
+  html = html.replace(
     scriptTag,
     `<script>\n${js}\n</script>`
   );
 
-  await fs.writeFile(OUTPUT_HTML, inlinedHTML);
+  // -- Inline CSS --
+
+  const css = await fs.readFile(CSS_FILE, "utf8");
+
+  const styleTag = '<link href="style.css" rel="stylesheet" />';
+
+  if (!html.includes(styleTag))
+    throw new Error(`Could not find ${styleTag}`);
+
+  html = html.replace(
+    styleTag,
+    `<style>\n${css}\n</style>`
+  );
+
+  return html;
+
 }
 
 (async () => {
-  const js = await bundleJS();
-  await inlineIntoHTML(js);
+  const html = await buildHTML();
+  await fs.writeFile(OUTPUT_HTML, html);
   console.log(`✔ Built ${OUTPUT_HTML}`);
 })();

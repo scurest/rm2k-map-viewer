@@ -1,6 +1,5 @@
 import './polyfills.mjs';
-import UI from './ui.mjs';
+import App from './app.mjs';
 
-const ui = new UI();
-globalThis.ui = ui;  // for browser console access, for debugging
-ui.attach(document.body);
+globalThis.app = new App();
+globalThis.app.start();

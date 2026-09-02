@@ -1,232 +1,129 @@
-<!doctype html>
-<html lang="en-us">
+<!DOCTYPE html>
+<html lang="en">
+
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>RM2k Map Viewer</title>
-  <style>
-body {
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  height: 100vh;
-  font-family: sans;
-}
-
-header {
-  height: 40px;
-  display: flex;
-  align-items: center;
-  padding-left: 10px;
-}
-
-h1 {
-  font-size: 24px;
-}
-
-.topbar {
-  height: 30px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-left: 10px;
-  padding-right: 10px;
-}
-
-.topbar .h-gap {
-  display: inline-block;
-  width: 8px;
-}
-
-.split-container {
-  flex: 1;
-  display: flex;
-  width: 100%;
-  height: calc(100vh - 70px);
-}
-
-.pane {
-  padding: 16px;
-  box-sizing: border-box;
-  overflow: auto;
-}
-
-.left {
-  width: 280px;
-  background-color: #f4f4f4;
-}
-
-.right {
-  flex: 1;
-  background-color: #e9e9e9;
-  display: grid;
-  place-items: center;
-}
-
-.content-area {
-  text-align: center;
-}
-
-.map-canvas {
-  image-rendering: pixelated;
-}
-
-.options {
-  padding: 10px;
-  width: 200px;
-}
-
-label:has(input:disabled) {
-  color: gray;
-}
-
-a[role="button"] {
-  cursor: pointer;
-}
-
-a[role="button"]:hover {
-  text-decoration: underline;
-}
-
-.map-list .current-map {
-  font-weight: bold;
-}
-
-.map-list {
-  white-space: nowrap;
-}
-
-.tree-view, .tree-view ul {
-  list-style: none;
-  padding-left: 12px;
-}
-
-.tree-view ul {
-  border-left: 1px dotted black;
-}
-
-.map-list .view-switcher {
-  font-size: 0.8em;
-  color: gray;
-  text-decoration: underline;
-  cursor: pointer;
-}
-
-
-/* Dropdown */
-/* Container */
-.dropdown {
-  position: relative;
-  display: inline-block;
-}
-
-/* Toggle button */
-.dropdown-toggle {
-  padding: 0;
-  border: 0;
-  background: #fff;
-  cursor: pointer;
-}
-.dropdown-toggle:hover {
-  text-decoration: underline;
-}
-
-/* Menu */
-.dropdown-menu {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  margin: 4px 0 0;
-  padding: 0;
-  list-style: none;
-  border: 1px solid #333;
-  background: #fff;
-  display: none;
-  z-index: 1000;
-}
-
-/* Show menu when open */
-.dropdown.is-open .dropdown-menu {
-  display: inline-block;
-}
-
-/* Menu items */
-.dropdown-menu li {
-  border-bottom: 1px solid #333;
-  white-space: nowrap;
-}
-
-/* Remove last border */
-.dropdown-menu li:last-child {
-  border-bottom: none;
-}
-
-/* Links */
-.dropdown-menu a {
-  display: block;
-  padding: 2px 6px;
-  color: #000;
-  text-decoration: none;
-}
-
-/* Hover / focus states */
-.dropdown-menu a:hover,
-.dropdown-menu a:focus {
-  background: #f2f2f2;
-}
-
-.hidden {
-  visibility: hidden;
-}
-
-  </style>
+  <link href="style.css" rel="stylesheet" />
 </head>
 
-<header>
-  <h1>RM2k Map Viewer</h1>
-</header>
+<body>
+  <header class="panel" id="p-header">
+    <div class="panel-body">
+      <h1>RPG Maker 2000 Map Viewer</h1>
+    </div>
+  </header>
 
-<div class="topbar">
-  <div>
-    <input type="file" class="project-dir-input" webkitdirectory directory />
+  <div id="l-lsidebar">
+    <section class="panel" id="p-game-file-upload">
+      <div class="panel-header">
+        <h2>Game Files</h2>
+      </div>
+      <div class="panel-body">
+        <label class="upload-box">
+          <strong>Upload Game Directory</strong>
+          <small>Select the extracted game folder.</small>
+          <input type="file" webkitdirectory directory multiple>
+        </label>
 
-    <div class="h-gap"></div>
+        <div id="a-game-info"></div>
 
-    <span class="rtp-upload-area hidden">
-      <label>RTP: <input type="file" class="rtp-dir-input" webkitdirectory directory /></label>
-      <span class="rtp-status"></span>
-    </span>
+        <button id="btn-change-text-encoding" popovertarget="menu-text-encoding" disabled>
+          Change Text Encoding
+        </button>
+
+        <ul role="menu" id="menu-text-encoding" class="dropdown-menu" popover>
+          <li><button popovertarget="menu-text-encoding" data-encoding="sjis">Japanese (sjis)</button></li>
+          <li><button popovertarget="menu-text-encoding" data-encoding="latin1">Western European (latin1)</button></li>
+          <li><button popovertarget="menu-text-encoding" data-encoding="windows-1250">Central European (cp1250)</button></li>
+          <li><button popovertarget="menu-text-encoding" data-encoding="windows-1253">Greek (cp1253)</button></li>
+          <li><button popovertarget="menu-text-encoding" data-encoding="windows-1251">Cyrillic (cp1251)</button></li>
+          <li><button popovertarget="menu-text-encoding" data-encoding="gbk">Simplified Chinese (gbk)</button></li>
+          <li><button popovertarget="menu-text-encoding" data-encoding="big5">Traditional Chinese (big5)</button></li>
+          <li><button popovertarget="menu-text-encoding" data-encoding="euc-kr">Korean (euc-kr)</button></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="panel" id="p-rtp-upload">
+      <div class="panel-header">
+        <h2>RTP Files</h2>
+      </div>
+      <div class="panel-body">
+        <label class="upload-box">
+          <strong>Upload RTP Directory</strong>
+          <small>Required for some games.</small>
+          <input type="file" webkitdirectory directory multiple>
+        </label>
+        <div id="a-rtp-info"></div>
+      </div>
+    </section>
   </div>
 
-  <div>
-    <div class="dropdown" data-dropdown>
-      <button class="dropdown-toggle" data-dropdown-toggle title='Change the text encoding. Fixes mojibake.&#013;Also can be set with the EasyRPG&rarr;Encoding option in RPG_RT.ini.'>
-        Change Text Encoding ▾
-      </button>
+  <section class="panel" id="p-map-list">
+    <div class="panel-header hline">
+      <h2>Maps</h2>
 
-      <div class="h-gap"></div>
-
-      <ul class="dropdown-menu" data-dropdown-menu>
-        <li><a role="button" data-encoding="sjis">Japanese (sjis)</a></li>
-        <li><a role="button" data-encoding="latin1">Western European (latin1)</a></li>
-        <li><a role="button" data-encoding="windows-1250">Central European (cp1250)</a></li>
-        <li><a role="button" data-encoding="windows-1253">Greek (cp1253)</a></li>
-        <li><a role="button" data-encoding="windows-1251">Cyrillic (cp1251)</a></li>
-        <li><a role="button" data-encoding="big5">Traditional Chinese (big5)</a></li>
-        <li><a role="button" data-encoding="gbk">Simplified Chinese (gbk)</a></li>
-        <li><a role="button" data-encoding="euc-kr">Korean (euc-kr)</a></li>
-      </ul>
+      <div class="radio-capsule">
+        <label>
+          <input type="radio" name="map-list-mode" value="tree" checked>
+          <span>Tree</span>
+        </label>
+        <label>
+          <input type="radio" name="map-list-mode" value="list">
+          <span>List</span>
+        </label>
+      </div>
     </div>
+    <div class="panel-body">
+      <div id="a-map-list"></div>
+    </div>
+  </section>
 
-    <div class="h-gap"></div>
+  <section class="panel" id="p-map-viewer">
+    <div class="panel-header hline">
+      <h2>Map View</h2>
 
-    <div class="dropdown" data-dropdown>
-      <button class="dropdown-toggle" data-dropdown-toggle>
-        Options ▾
-      </button>
+      <div class="radio-capsule">
+        <label>
+          <input type="radio" name="map-zoom-mode" value="fit">
+          <span>Fit</span>
+        </label>
+        <label>
+          <input type="radio" name="map-zoom-mode" value="zoom-50">
+          <span>50%</span>
+        </label>
 
-      <div class="dropdown-menu" data-dropdown-menu>
-        <form class="options">
+        <label>
+          <input type="radio" name="map-zoom-mode" value="zoom-100" checked>
+          <span>100%</span>
+        </label>
+
+        <label>
+          <input type="radio" name="map-zoom-mode" value="zoom-200">
+          <span>200%</span>
+        </label>
+      </div>
+    </div>
+    <div class="panel-body">
+      <div id="a-map-info-overlay" class="hide">
+        <div id="a-map-info-overlay-content">
+        </div>
+      </div>
+      <div id="a-map-canvas-container">
+        <canvas id="a-map-canvas" width="320" height="240" data-zoom="zoom-100"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <div id="l-rsidebar">
+    <section class="panel" id="p-options">
+      <div class="panel-header">
+        <h2>Options</h2>
+      </div>
+      <div class="panel-body">
+        <form>
           <label title="Don't draw any events.">
             <input type="checkbox" name="noEvents">
             No events
@@ -237,31 +134,28 @@ a[role="button"]:hover {
             Only tile events
           </label>
           <br>
-          <label title="Always draws the first event page (what is shown in the editor). When disabled, the last unconditional page is drawn (what would be drawn ingame assuming no conditions are met).">
+          <label
+            title="Always draws the first event page (what is shown in the editor). When disabled, the last unconditional page is drawn (what would be drawn ingame assuming no conditions are met).">
             <input type="checkbox" name="firstEventPage" data-disable-if-no-events>
             Draw first event page
           </label>
         </form>
       </div>
-    </div>
+    </section>
 
-    <div class="h-gap"></div>
-
-    <button class='export-all-btn' title='Download all maps as zipped PNGs.'>Export All</button>
-    <progress class="export-progress" value="0" max="1"></progress>
+    <section class="panel" id="p-export">
+      <div class="panel-header">
+        <h2>Export</h2>
+      </div>
+      <div class="panel-body">
+        <button id="btn-export-zip">
+          Export All Maps as ZIP
+        </button>
+      </div>
+    </section>
   </div>
-</div>
 
-<div class="split-container">
-  <div class="pane left sidebar-area">
-    <div class="map-list"></div>
-  </div>
-
-  <div class="pane right content-area">
-    <noscript>Javascript required!</noscript>
-  </div>
-</div>
-
-<script type="module" src="main.mjs"></script>
+  <script type="module" src="main.mjs"></script>
+</body>
 
 </html>
