@@ -1,3 +1,9 @@
+/**
+ * Maps a Windows codepage number to the corresponding
+ * Web-platform text encoding label.
+ *
+ * Source: https://github.com/hsivonen/encoding_rs/blob/4cdc020b767ef5ba3841eba258d2c0ed73fabdf4/generate-encoding-data.py#L188
+ */
 const cpToEncodingLabel = {
   932: "shift_jis",
   936: "gbk",

@@ -74,21 +74,23 @@ class TileRenderer {
     const w = TileSize;
     const halfw = TileSize >> 1;
 
-    // Locate D block (D1-D12)
+    // tileId / 50 selects the D block to use (D1-D12)
+    // tileId % 50 selects a pattern of quarter-tiles
     const block = (tileId / 50)|0;
+    const shape = TileRenderer.autotileDTable[tileId % 50];
+
+    // Location of the D block in the chipset
     const bx = (3 * (block & 1) + (block < 4 ? 0 : 6)) * w;
     const by = (4 * (block >> 1) + (block < 4 ? 8 : -8)) * w;
 
-    const q = TileRenderer.autotileDTable[tileId % 50];
-
     // Draw four quarters
     for (let i = 0; i < 4; i++) {
-      // Offset of quarter tile
+      // Offset of this quarter-tile
       const ox = (i & 1) * halfw;
       const oy = (i >> 1) * halfw;
 
-      // Offset to chip relative to the D block
-      const qi = (q >> (4*i)) & 0xF;
+      // Offset of chip relative to its D block
+      const qi = (shape >> (4*i)) & 0xF;
       const qx = (qi >> 2) * w;
       const qy = (qi & 3) * w;
 
@@ -125,37 +127,44 @@ class TileRenderer {
   // |          |
   // +----------+
   drawTileAB(ctx, tileId, frame, dx, dy) {
-    // Type 0 = grassy shore (A1) + shallow water (B rows 0-1)
-    // Type 1 = snowy shore (A2) + shallow water (B rows 0-1)
-    // Type 2 = grassy shore (A1) + deep water (B rows 2-3)
     const type = (tileId / 1_000)|0;
     tileId %= 1_000;
 
     const w = TileSize;
     const halfw = TileSize >> 1;
 
-    const q = TileRenderer.autotileABTable[tileId % 50];
-    const cornerMask = (tileId / 50)|0;
+    // tileID % 50 selects a pattern of quarter-tiles that
+    // transition from land to water.
+    //
+    // tileID / 50 is a mask that overwrites some quarter-
+    // tiles in the pattern with tiles that transition from
+    // shallow to deep water.
+    //
+    // type selects which A block and which part of the B
+    // block to use:
+    //
+    //   Type 0 = grassy shore (A1) + shallow water (B rows 0-1)
+    //   Type 1 = snowy shore  (A2) + shallow water (B rows 0-1)
+    //   Type 2 = grassy shore (A1) + deep water    (B rows 2-3)
+    const mask = (tileId / 50)|0;
+    const shape = TileRenderer.autotileABTable[tileId % 50];
 
     // Draw four quarters
     for (let i = 0; i < 4; i++) {
-      // Offset of quarter tile
+      // Offset of quarter-tile
       const ox = (i & 1) * halfw;
       const oy = (i >> 1) * halfw;
 
-      const qi = (q >> (4*i)) & 0xF;
+      const qi = (shape >> (4*i)) & 0xF;
       let sx = 0, sy = 0;
-      if (cornerMask & (1 << i)) {
-        // Open water with corners - B rows 1 & 2
-        // Shallow+deep corners or deep+shallow corners?
+      if (mask & (1 << i)) {
+        // Edge between shallow/deep water - B rows 1 & 2
         sy = (type === 2 ? 6 : 5) * w;
       } else if (qi === 4) {
         // Open water - B rows 0 & 3
-        // Shallow or deep?
         sy = (type === 2 ? 7 : 4) * w;
       } else {
         // Shoreline - A1/A2
-        // Grassy or snowy?
         sx = (type === 1 ? 3 : 0) * w;
         sy = qi * w;
       }

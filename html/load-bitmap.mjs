@@ -7,8 +7,9 @@
  * Patches a PNG bytestream with a tRNS that makes the first
  * palette entry transparent. Replaces any existing tRNS.
  * Non-indexed color images are returned as-is.
+ *
  * @param {Uint8Array} input
- * @returns
+ * @returns {Uint8Array}
  */
 function patchPNGTransparency(input) {
   let off = 0;
@@ -76,7 +77,7 @@ function patchPNGTransparency(input) {
 }
 
 /**
- * Decodes a RPG Maker XYZ file to an OffscreenCanvas.
+ * Decodes an RPG Maker XYZ file to an OffscreenCanvas.
  */
 async function decodeXYZ(bytes) {
   const magic = String.fromCharCode(...bytes.subarray(0, 4));
@@ -121,7 +122,7 @@ async function decodeXYZ(bytes) {
 
 
 /**
- * Decodes a 8bpp indexed color BMP to an OffscreenCanvas.
+ * Decodes an 8bpp indexed color BMP to an OffscreenCanvas.
  * Returns null for unsupported BMPs.
  */
 // TODO: purely vibe coded, test this
