@@ -79,7 +79,7 @@ function patchPNGTransparency(input) {
 /**
  * Decodes an RPG Maker XYZ file to an OffscreenCanvas.
  */
-async function decodeXYZ(bytes) {
+async function decodeXYZ(bytes, isOpaque) {
   const magic = String.fromCharCode(...bytes.subarray(0, 4));
   if (magic !== 'XYZ1')
     throw new Error('XYZ: not an XYZ file, wrong magic');
@@ -104,7 +104,9 @@ async function decodeXYZ(bytes) {
     pal8[4*i + 2] = data[3*i + 2];
     pal8[4*i + 3] = 255;
   }
-  pal8[3] = 0;  // first palette index is transparent
+
+  if (!isOpaque)
+    pal8[3] = 0;  // palette index 0 alpha = 0
 
   const canvas = new OffscreenCanvas(w, h);
   const ctx = canvas.getContext("2d");
@@ -120,13 +122,12 @@ async function decodeXYZ(bytes) {
   return canvas;
 }
 
-
 /**
  * Decodes an 8bpp indexed color BMP to an OffscreenCanvas.
  * Returns null for unsupported BMPs.
  */
 // TODO: purely vibe coded, test this
-function decode8bppBMP(bytes) {
+function decode8bppBMP(bytes, isOpaque) {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
 
   // --- BITMAPFILEHEADER (14 bytes) ---
@@ -163,8 +164,9 @@ function decode8bppBMP(bytes) {
     pal8[4 * i + 1] = view.getUint8(p + 1);  // green
     pal8[4 * i + 0] = view.getUint8(p + 2);  // red
   }
-  pal8[3] = 0;
-  console.log(pal8);
+
+  if (!isOpaque)
+    pal8[3] = 0;  // palette index 0 alpha = 0
 
   // --- Pixels ---
   const rowSize = ((width + 3) & ~3); // rows padded to 4 bytes
@@ -190,22 +192,35 @@ function decode8bppBMP(bytes) {
 }
 
 async function loadBitmap(project, path) {
+  // A '?opaque' path suffix requests a non-transparent
+  // image, ie. palette entry 0 is opaque.
+  const isOpaque = path.endsWith('?opaque');
+  if (isOpaque) {
+    path = path.replace(/\?opaque$/g, '');
+  }
+
   const bytes = await project.loadImage(path);
   const magic2 = String.fromCharCode(...bytes.subarray(0, 2));
   const magic4 = String.fromCharCode(...bytes.subarray(0, 4));
 
   if (magic4 === '\x89PNG') {
-    const patched = patchPNGTransparency(bytes);
-    return await createImageBitmap(new Blob([patched]));
+    if (isOpaque) {
+      // Assume the PNG can be used as-is, although this is
+      // not strictly accurate...
+      return await createImageBitmap(new Blob([bytes]));
+    } else {
+      const patched = patchPNGTransparency(bytes);
+      return await createImageBitmap(new Blob([patched]));
+    }
   }
 
   if (magic4 === 'XYZ1') {
-    const canvas = await decodeXYZ(bytes);
+    const canvas = await decodeXYZ(bytes, isOpaque);
     return await createImageBitmap(canvas);
   }
 
   if (magic2 === 'BM') {
-    const canvas = decode8bppBMP(bytes);
+    const canvas = decode8bppBMP(bytes, isOpaque);
     if (canvas)
       return await createImageBitmap(canvas);
   }

@@ -51,7 +51,8 @@ class MapRenderer {
       return;
 
     if (this.map.parallaxName) {
-      const path = 'Panorama/' + this.map.parallaxName;
+      // Panorama images do NOT use transparency
+      const path = 'Panorama/' + this.map.parallaxName + "?opaque";
       this.parallaxBg = await this.imgCache.load(path);
     }
   }
