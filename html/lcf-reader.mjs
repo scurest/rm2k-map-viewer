@@ -390,6 +390,7 @@ class LcfReader {
     s.chipsetId = 1;
     s.width = 20;
     s.height = 15;
+    s.parallaxName = "";
     s.lowerLayer = [];
     s.upperLayer = [];
     s.events = [];
@@ -402,6 +403,7 @@ class LcfReader {
         case 0x01: s.chipsetId = this.readInt(); break;
         case 0x02: s.width = this.readInt(); break;
         case 0x03: s.height = this.readInt(); break;
+        case 0x20: s.parallaxName = this.readString(len); break;
         case 0x47: s.lowerLayer = this.readVector("Int16", len); break;
         case 0x48: s.upperLayer = this.readVector("Int16", len); break;
         case 0x51: s.events = this.readArray("Event"); break;

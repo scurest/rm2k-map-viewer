@@ -34,11 +34,26 @@ class MapRenderer {
     this.map = await this.project.loadMap(mapId);
     this.chipset = this.project.db.chipsets[this.map.chipsetId];
     this.tileSize = 16;
+    this.mapWidthPx = this.map.width * this.tileSize;
+    this.mapHeightPx = this.map.height * this.tileSize;
 
     this.setupEvents();
 
     await this.initTileRenderer();
+    await this.loadParallaxBg();
     await this.loadEventImages();
+  }
+
+  async loadParallaxBg() {
+    this.parallaxBg = null;
+
+    if (this.options.noParallaxBg)
+      return;
+
+    if (this.map.parallaxName) {
+      const path = 'Panorama/' + this.map.parallaxName;
+      this.parallaxBg = await this.imgCache.load(path);
+    }
   }
 
   async initTileRenderer() {
@@ -108,11 +123,29 @@ class MapRenderer {
     canvas.height = this.map.height * this.tileSize;
     const ctx = canvas.getContext('2d');
 
+    this.drawParallaxBg(ctx);
+
     this.drawTileLayer(ctx, 0);   // Lower tiles   (Passability = ○ or ✕)
     this.drawEventLayer(ctx, 0);  // Lower events  (Priority = Below characters)
     this.drawEventLayer(ctx, 1);  // Normal events (Priority = Same as characters)
     this.drawTileLayer(ctx, 2);   // Upper tiles   (Passability = ☆ or □)
     this.drawEventLayer(ctx, 2);  // Upper events  (Priority = Above characters)
+  }
+
+  drawParallaxBg(ctx) {
+    const bg = this.parallaxBg;
+
+    if (!bg)
+      return;
+
+    // Tile the background across the map
+    const xRepeat = Math.ceil(this.mapWidthPx / bg.width);
+    const yRepeat = Math.ceil(this.mapHeightPx / bg.height);
+    for (let y = 0; y < yRepeat; ++y) {
+      for (let x = 0; x < xRepeat; ++x) {
+        ctx.drawImage(bg, x * bg.width, y * bg.height);
+      }
+    }
   }
 
   drawTileLayer(ctx, layerIdx) {
