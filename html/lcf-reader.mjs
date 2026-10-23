@@ -1,5 +1,8 @@
 // Generated from liblcf's fields.csv
 
+const IS_LITTLE_ENDIAN =
+  new Uint8Array(new Uint16Array([0x1234]).buffer)[0] === 0x34;
+
 /**
  * Reader for RM2k binary LCF data files.
  */
@@ -98,8 +101,9 @@ class LcfReader {
     const vec = [];
     const endOff = this.off + length;
 
+    const readFn = this["read" + elemType];
     while (this.off < endOff)
-      vec.push(this["read" + elemType]());
+      vec.push(readFn.call(this));
 
     return vec;
   }
@@ -107,9 +111,18 @@ class LcfReader {
   readVectorInt16(length) {
     if (length % 2 !== 0)
       throw new Error("LCF: attempt to read VecInt16 with odd byte length");
-    const buf = this.readBytes(length).slice();
-    //XXX: assumes little endian host
-    const vec = new Int16Array(buf);
+
+    const bytes = this.readBytes(length);
+
+    // Fast path: direct memcpy
+    if (IS_LITTLE_ENDIAN)
+      return new Int16Array(bytes.slice().buffer);
+
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.length);
+    const count = (length / 2)|0;
+    const vec = new Int16Array(count);
+    for (let i = 0; i < count; i++)
+      vec[i] = view.getInt16(2 * i, true);
     return vec;
   }
 
@@ -177,7 +190,7 @@ class LcfReader {
       switch (idx) {
         case 0x01: s.name = this.readString(len); break;
         case 0x02: s.chipsetName = this.readString(len); break;
-        case 0x03: s.terrainData = this.readVector("Int16", len); break;
+        case 0x03: s.terrainData = this.readVectorInt16(len); break;
         case 0x04: s.passableDataLower = Array.from(this.readBytes(len)); break;
         case 0x05: s.passableDataUpper = Array.from(this.readBytes(len)); break;
         case 0x0B: s.animationType = this.readInt(); break;
@@ -404,8 +417,8 @@ class LcfReader {
         case 0x02: s.width = this.readInt(); break;
         case 0x03: s.height = this.readInt(); break;
         case 0x20: s.parallaxName = this.readString(len); break;
-        case 0x47: s.lowerLayer = this.readVector("Int16", len); break;
-        case 0x48: s.upperLayer = this.readVector("Int16", len); break;
+        case 0x47: s.lowerLayer = this.readVectorInt16(len); break;
+        case 0x48: s.upperLayer = this.readVectorInt16(len); break;
         case 0x51: s.events = this.readArray("Event"); break;
         default:   this.skip(len);
       }
