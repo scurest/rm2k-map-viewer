@@ -5,11 +5,11 @@ import cpToEncodingLabel from './codepages.mjs';
 function normPath(path) {
   // Case folding to mimic case-insensitive Windows file system
   path = path.normalize('NFKC');
-  path = path.toLocaleLowerCase('en-US');
+  path = path.toLowerCase();
 
   // Normalize path separators
-  path = path.replace('\\', '/');
-  path = path.replace('¥', '/');
+  path = path.replaceAll('\\', '/');
+  path = path.replaceAll('¥', '/');
 
   return path;
 }
